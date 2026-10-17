@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Clawd's labels are looked up by name (Lang.label) - keep them in shrunk builds. -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@string/mood_*,@string/act_*,@string/health_*,@string/phase_*,@string/wx_*,@string/tag_*" />

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <FrameLayout
+        android:id="@+id/card"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_gravity="center"
+        android:background="@drawable/card_bg"
+        android:clipChildren="true">
+
+        <ViewFlipper
+            android:id="@+id/sky_flipper"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:autoStart="true"
+            android:flipInterval="90" />
+
+        <ImageView
+            android:id="@+id/static_layer"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:importantForAccessibility="no"
+            android:scaleType="fitXY" />
+
+        <ViewFlipper
+            android:id="@+id/hearts_flipper"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:autoStart="true"
+            android:flipInterval="90" />
+
+        <ViewFlipper
+            android:id="@+id/mascot_flipper"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:autoStart="true"
+            android:flipInterval="90" />
+    </FrameLayout>
+</FrameLayout>

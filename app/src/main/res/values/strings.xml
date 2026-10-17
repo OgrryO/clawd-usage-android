@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Clawd Usage</string>
+
+    <!-- The widget card -->
+    <string name="ui_title" translatable="false">CLAUDE USAGE</string>
+    <string name="ui_week">WEEK</string>
+    <string name="ui_scoped_week">%1$s · WEEK</string>
+    <string name="ui_activity">ACTIVITY</string>
+    <string name="span_d">%1$dd %2$dh</string>
+    <string name="span_h">%1$dh %2$02dm</string>
+    <string name="span_m">%1$dm</string>
+    <string name="loading">loading…</string>
+    <string name="no_data">no data</string>
+    <string name="stale">stale</string>
+    <string name="reset_in">resets in %1$s</string>
+    <string name="reset_at">resets %1$s</string>
+    <string name="reset_closed">window closed</string>
+    <string name="clock_tmrw">tmrw %1$s</string>
+    <string name="act_work">working · +%1$d%% in %2$s</string>
+    <string name="act_idle">idle · last use %1$s ago</string>
+    <string name="act_idle_plain">window open · idle</string>
+    <string name="act_none">nothing running</string>
+    <string name="st_loading">status: loading…</string>
+    <string name="st_offline">status: no connection</string>
+    <string name="st_ok">All Claude systems operational</string>
+    <string name="st_maint">scheduled maintenance</string>
+    <string name="st_issues">some issues</string>
+    <string name="comp_degraded">degraded</string>
+    <string name="comp_partial">partial outage</string>
+    <string name="comp_major">major outage</string>
+    <string name="comp_maint">maintenance</string>
+    <string name="acc_out">not signed in</string>
+    <string name="acc_expired">sign-in expired · open the app</string>
+
+    <!-- Clawd -->
+    <string name="health_6">full of energy</string>
+    <string name="health_5">fine</string>
+    <string name="health_4">a bit tired</string>
+    <string name="health_3">tired</string>
+    <string name="health_2">exhausted</string>
+    <string name="health_1">barely alive</string>
+    <string name="health_0">out of strength</string>
+    <string name="mood_sleep">sleeping</string>
+    <string name="mood_doze">dozing</string>
+    <string name="mood_idle">wandering</string>
+    <string name="mood_work">working</string>
+    <string name="mood_wait">waiting for you</string>
+    <string name="mood_dead">limit reached</string>
+    <string name="act_jump">jump</string>
+    <string name="act_look">looks around</string>
+    <string name="act_celebrate">celebrate</string>
+    <string name="act_skip">skip</string>
+    <string name="act_spin">spin</string>
+    <string name="act_peekaboo">peekaboo</string>
+    <string name="act_drop">drops in</string>
+    <string name="act_waddle">waddle</string>
+    <string name="act_peek">peek</string>
+    <string name="act_wink">wink</string>
+    <string name="act_boop">boop</string>
+    <string name="act_tap">tap dance</string>
+    <string name="act_sneeze">sneeze</string>
+    <string name="act_turn">turn around</string>
+    <string name="act_coin_hop">coin hop</string>
+    <string name="act_wave">wave</string>
+    <string name="act_stretch">stretch</string>
+    <string name="act_yawn">yawn</string>
+    <string name="act_stumble">stumble</string>
+    <string name="act_soul">soul leaves</string>
+    <string name="act_burrow">burrows in</string>
+    <string name="act_unburrow">climbs out of the burrow</string>
+    <string name="act_stir">peeks out of the burrow</string>
+    <string name="tag_sweat">sweating near the limit</string>
+
+    <!-- Sky -->
+    <string name="phase_dawn">dawn</string>
+    <string name="phase_day">day</string>
+    <string name="phase_dusk">dusk</string>
+    <string name="phase_night">night</string>
+    <string name="wx_clear">clear</string>
+    <string name="wx_mostlyClear">mostly clear</string>
+    <string name="wx_partly">partly cloudy</string>
+    <string name="wx_overcast">overcast</string>
+    <string name="wx_fog">fog</string>
+    <string name="wx_drizzle">drizzle</string>
+    <string name="wx_iceDrizzle">freezing drizzle</string>
+    <string name="wx_rain">rain</string>
+    <string name="wx_iceRain">freezing rain</string>
+    <string name="wx_snow">snow</string>
+    <string name="wx_grains">snow grains</string>
+    <string name="wx_showers">rain showers</string>
+    <string name="wx_snowShowers">snow showers</string>
+    <string name="wx_storm">thunderstorm</string>
+
+    <!-- Widgets in the picker -->
+    <string name="widget_small">Clawd · small</string>
+    <string name="widget_medium">Clawd · medium</string>
+    <string name="widget_large">Clawd · large</string>
+    <string name="widget_desc_small">Session limit, Clawd and the week</string>
+    <string name="widget_desc_medium">Session, week and model limits with Clawd and the sky</string>
+    <string name="widget_desc_large">Everything: limits, activity, Claude status and account</string>
+
+    <!-- The app -->
+    <string name="tap_clawd">Tap Clawd</string>
+    <string name="refresh">Refresh</string>
+    <string name="updated_at">Updated %1$s</string>
+    <string name="never_updated">Not updated yet</string>
+    <string name="sec_account">Account</string>
+    <string name="sign_in_web">Sign in with claude.ai</string>
+    <string name="sign_in_web_desc">Log in once inside the app. Limits come straight from claude.ai — no server, no tokens spent.</string>
+    <string name="sign_in_token">Use an OAuth token</string>
+    <string name="sign_in_token_desc">Paste a token from `claude setup-token`</string>
+    <string name="token_hint" translatable="false">sk-ant-oat01-…</string>
+    <string name="signed_in_as">Signed in · %1$s</string>
+    <string name="signed_in">Signed in</string>
+    <string name="sign_out">Sign out</string>
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
+    <string name="login_title">Sign in to claude.ai</string>
+    <string name="login_waiting">Log in as usual — this closes by itself when you are in.</string>
+    <string name="err_auth">Sign-in expired. Sign in again.</string>
+    <string name="err_net">Could not reach Anthropic.</string>
+    <string name="sec_widget">Widget</string>
+    <string name="opt_sky">Sky and weather</string>
+    <string name="opt_sky_desc">Real sunrise, sunset, moon phase and live weather behind Clawd</string>
+    <string name="opt_mascot">Clawd</string>
+    <string name="opt_mascot_desc">The crab who reacts to your limits</string>
+    <string name="opt_animate">Animate on the home screen</string>
+    <string name="opt_animate_desc">Clawd and the sky move on the widget (uses a little battery)</string>
+    <string name="opt_activity">Activity row</string>
+    <string name="opt_status">Claude service status</string>
+    <string name="opt_account">Plan and account line</string>
+    <string name="opt_clock">Resets as clock time</string>
+    <string name="opt_clock_desc">“resets 03:20” instead of “resets in 4h 24m”</string>
+    <string name="opt_thresholds">Colors</string>
+    <string name="opt_warn">Yellow from %1$d%%</string>
+    <string name="opt_crit">Red from %1$d%%</string>
+    <string name="opt_refresh">Refresh every</string>
+    <string name="minutes">%1$d min</string>
+    <string name="sec_location">Location and time</string>
+    <string name="loc_desc">Where the sky takes its weather, sunrise and sunset from</string>
+    <string name="loc_ip">By IP</string>
+    <string name="loc_gps">GPS</string>
+    <string name="loc_manual">Manual</string>
+    <string name="loc_lat">Latitude</string>
+    <string name="loc_lon">Longitude</string>
+    <string name="loc_now">Now: %1$s</string>
+    <string name="loc_unknown">Location unknown — the sky follows the clock</string>
+    <string name="weather_now">%1$s, %2$s</string>
+    <string name="sec_language">Language</string>
+    <string name="lang_system">System default</string>
+    <string name="sec_dev">Clawd playground</string>
+    <string name="dev_desc">The developer menu from the desktop widget: force a mood, play any animation, set the hearts, the time of day and the weather.</string>
+    <string name="dev_mood">Mood</string>
+    <string name="dev_auto">Auto</string>
+    <string name="dev_play">Play</string>
+    <string name="dev_demo">Play everything</string>
+    <string name="dev_hearts">Hearts</string>
+    <string name="dev_time">Time of day</string>
+    <string name="dev_weather">Weather</string>
+    <string name="sec_about">About</string>
+    <string name="about_port">Android port of clawd-usage-winwidget by Enhed</string>
+    <string name="about_original">Original project</string>
+    <string name="about_source">Source code</string>
+    <string name="about_note">Not affiliated with Anthropic. Clawd and Claude are Anthropic\'s.</string>
+    <string name="version">Version %1$s</string>
+    <string name="add_widget">Add widget</string>
+    <string name="opt_wallpaper">Wallpaper colors</string>
+    <string name="opt_wallpaper_desc">Material You colors for this app; off - Clawd\'s terracotta</string>
+    <string name="sec_look">App look</string>
+    <string name="size_small">Small</string>
+    <string name="size_medium">Medium</string>
+    <string name="size_large">Large</string>
+    <string name="open_link">Open</string>
+</resources>
