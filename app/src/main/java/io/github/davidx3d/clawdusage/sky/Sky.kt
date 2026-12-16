@@ -143,7 +143,8 @@ class Sky(seed: Long = System.nanoTime()) {
      */
     fun step(width: Float, height: Float, input: Input, now: Long = System.currentTimeMillis(), period: Int = 0) {
         tick++
-        if (width <= 0 || height <= 0) return
+        // NaN slips past "<= 0" and later fails roundToInt() on the cloud and rain counts.
+        if (!(width > 0f && height > 0f) || width.isInfinite() || height.isInfinite()) return
         if (width != w || height != h) {
             w = width; h = height; key = ""
             for (c in cloudList) if (c.x < 0) c.x = rnd.nextDouble() * w
