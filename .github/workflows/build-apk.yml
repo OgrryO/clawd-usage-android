@@ -31,7 +31,10 @@ jobs:
         run: |
           SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
           yes | "$SDKM" --licenses > /dev/null || true
-          "$SDKM" "platforms;android-37"
+          "$SDKM" --list > sdk-list.txt 2>/dev/null || true
+          grep -o 'platforms;android-3[6-9][^ |]*' sdk-list.txt | sort -u
+          PKG=$(grep -o 'platforms;android-37[^ |]*' sdk-list.txt | sort -u | head -1)
+          if [ -n "$PKG" ]; then "$SDKM" "$PKG"; else echo "No platform 37 package listed; Gradle will try to fetch it"; fi
 
       - uses: gradle/actions/setup-gradle@v4
 
