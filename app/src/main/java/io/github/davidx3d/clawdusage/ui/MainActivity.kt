@@ -77,6 +77,8 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.Slider
+import androidx.compose.material3.RangeSlider
+import androidx.compose.material.icons.rounded.Work
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -401,6 +403,25 @@ private fun WidgetOptions(prefs: Prefs, rev: Int, onChanged: () -> Unit) {
             Slider(warn, { warn = it }, valueRange = 10f..95f, onValueChangeFinished = { set { prefs.warnPercent = warn.roundToInt(); if (prefs.critPercent <= prefs.warnPercent) prefs.critPercent = (prefs.warnPercent + 5).coerceAtMost(100) } })
             Text(stringResource(R.string.opt_crit, crit.roundToInt()))
             Slider(crit, { crit = it }, valueRange = 15f..100f, onValueChangeFinished = { set { prefs.critPercent = crit.roundToInt().coerceAtLeast(prefs.warnPercent + 1) } })
+        }
+    }
+    items += { sh ->
+        // Working hours: the weekly even-pace tick moves only during them.
+        ContentItem(sh, Icons.Rounded.Work, stringResource(R.string.opt_work), stringResource(R.string.opt_work_desc), shape = MaterialShapes.Cookie4Sided) {
+            var range by remember(k) { mutableStateOf(prefs.workStartHour.toFloat()..prefs.workEndHour.toFloat()) }
+            val a = range.start.roundToInt(); val b = range.endInclusive.roundToInt()
+            Text(stringResource(R.string.opt_work_hours, "%02d:00".format(a), "%02d:00".format(b)))
+            RangeSlider(range, { range = it }, valueRange = 0f..24f, steps = 23,
+                onValueChangeFinished = { set { prefs.workStartHour = a; prefs.workEndHour = maxOf(b, a + 1).coerceAtMost(24) } })
+            val days = remember(k) { prefs.workDays }
+            val names = java.text.DateFormatSymbols.getInstance(LocalContext.current.resources.configuration.locales[0]).shortWeekdays
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                // Monday first; bit = Calendar.DAY_OF_WEEK - 1 (Sunday 0).
+                for (dow in listOf(2, 3, 4, 5, 6, 7, 1)) {
+                    val bit = 1 shl (dow - 1)
+                    FilterChip(days and bit != 0, { set { prefs.workDays = days xor bit } }, { Text(names[dow]) })
+                }
+            }
         }
     }
     items += { sh ->

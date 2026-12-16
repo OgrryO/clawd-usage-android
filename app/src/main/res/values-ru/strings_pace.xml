@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="opt_work">Рабочее время</string>
+    <string name="opt_work_desc">Недельная черта темпа движется только в эти часы и дни</string>
+    <string name="opt_work_hours">%1$s – %2$s</string>
+</resources>

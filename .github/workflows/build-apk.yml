@@ -1,4 +1,4 @@
-# Builds a debug APK of this branch on GitHub's servers and publishes it
+# Builds a minified release APK of this branch on GitHub's servers and publishes it
 # as the "latest-build" release, so it can be downloaded from a phone.
 name: Build APK
 
@@ -43,10 +43,10 @@ jobs:
         run: mkdir -p ~/.android && cp ci/debug.keystore ~/.android/debug.keystore
 
       - name: Build
-        run: chmod +x gradlew && ./gradlew assembleDebug --stacktrace
+        run: chmod +x gradlew && ./gradlew assembleRelease --stacktrace
 
       - name: Name the APK
-        run: cp app/build/outputs/apk/debug/app-debug.apk clawd-usage-pace.apk
+        run: cp app/build/outputs/apk/release/app-release.apk clawd-usage-pace.apk
 
       - uses: actions/upload-artifact@v4
         with:
@@ -61,4 +61,4 @@ jobs:
           gh release create latest-build clawd-usage-pace.apk \
             --target "${{ github.sha }}" --prerelease \
             --title "Latest build (${GITHUB_SHA::7})" \
-            --notes "Debug build of the build branch: usage bars with the even-pace tick. Built automatically from ${{ github.sha }}."
+            --notes "Release build (minified) of the build branch: even-pace tick, weekly pace by working hours. Built automatically from ${{ github.sha }}."

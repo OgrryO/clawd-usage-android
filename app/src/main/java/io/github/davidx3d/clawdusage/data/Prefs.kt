@@ -71,6 +71,17 @@ class Prefs(context: Context) {
     var wallpaperColors: Boolean
         get() = sp.getBoolean("wallpaperColors", true)
         set(v) = sp.edit { putBoolean("wallpaperColors", v) }
+    /** Working hours for the weekly even-pace tick: only this time counts toward the week. */
+    var workStartHour: Int
+        get() = sp.getInt("workStartHour", 8)
+        set(v) = sp.edit { putInt("workStartHour", v) }
+    var workEndHour: Int
+        get() = sp.getInt("workEndHour", 20)
+        set(v) = sp.edit { putInt("workEndHour", v) }
+    /** Working days as bits by Calendar.DAY_OF_WEEK - 1 (bit 0 Sunday). Default Monday to Friday. */
+    var workDays: Int
+        get() = sp.getInt("workDays", 0b0111110)
+        set(v) = sp.edit { putInt("workDays", v) }
     var refreshMinutes: Int
         get() = sp.getInt("refreshMinutes", 15)
         set(v) = sp.edit { putInt("refreshMinutes", v) }

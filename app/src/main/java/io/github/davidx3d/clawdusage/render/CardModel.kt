@@ -58,6 +58,33 @@ class CardModel(
             return (1f - left.toFloat() / window).coerceIn(0f, 1f)
         }
 
+        /** Milliseconds of working time between [from] and [to], in the phone's time zone. */
+        fun workMs(from: Long, to: Long, startH: Int, endH: Int, days: Int): Long {
+            if (to <= from || endH <= startH) return 0
+            var total = 0L
+            val day = Calendar.getInstance().apply { timeInMillis = from; set(Calendar.HOUR_OF_DAY, 0); set(Calendar.MINUTE, 0); set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0) }
+            var guard = 0
+            while (day.timeInMillis < to && guard++ < 400) {
+                if (days and (1 shl (day.get(Calendar.DAY_OF_WEEK) - 1)) != 0) {
+                    val a = (day.clone() as Calendar).apply { set(Calendar.HOUR_OF_DAY, startH) }.timeInMillis
+                    val b = (day.clone() as Calendar).apply { if (endH >= 24) add(Calendar.DAY_OF_MONTH, 1) else set(Calendar.HOUR_OF_DAY, endH) }.timeInMillis
+                    total += max(0L, min(b, to) - max(a, from))
+                }
+                day.add(Calendar.DAY_OF_MONTH, 1)
+            }
+            return total
+        }
+
+        /** Like [pace], but only working hours on working days count; the tick stands still outside them. */
+        fun workPace(l: io.github.davidx3d.clawdusage.data.Limit?, window: Long, now: Long, prefs: Prefs): Float? {
+            val linear = pace(l, window, now) ?: return null
+            val end = l!!.resetsAt!!; val start = end - window
+            val sH = prefs.workStartHour; val eH = prefs.workEndHour; val d = prefs.workDays
+            val all = workMs(start, end, sH, eH, d)
+            if (all <= 0) return linear
+            return (workMs(start, now, sH, eH, d).toFloat() / all).coerceIn(0f, 1f)
+        }
+
         fun level(pct: Int, prefs: Prefs) = when {
             pct >= prefs.critPercent -> Pal.CRIT
             pct >= prefs.warnPercent -> Pal.WARN
@@ -193,7 +220,7 @@ class CardModel(
                 accText, accColor, stamp,
                 prefs.showActivity, prefs.showStatus, prefs.showAccount,
                 s?.pct, s?.resetsAt,
-                pace(s, SESSION_WINDOW, now), pace(w, WEEK_WINDOW, now), pace(sc?.limit, WEEK_WINDOW, now),
+                pace(s, SESSION_WINDOW, now), workPace(w, WEEK_WINDOW, now, prefs), workPace(sc?.limit, WEEK_WINDOW, now, prefs),
             )
         }
 
