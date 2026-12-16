@@ -102,6 +102,8 @@ class Card(val size: CardSize, val widthPx: Int, val heightPx: Int, model: CardM
             val hc = contentHeight(lines, lines2)
             contentHu = hc
             s = min(widthPx / size.minWidth, heightPx / hc)
+            // A view or widget that is not laid out yet has a 0 side: s = 0 would make wu = 0/0 = NaN.
+            if (!(s > 0f) || s.isInfinite()) s = 1f
             wu = widthPx / s; hu = heightPx / s
             cw = wu - 26f
             if (!showStatus) break

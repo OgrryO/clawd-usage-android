@@ -294,8 +294,9 @@ class Clawd(seed: Long = System.nanoTime(), var labels: (String) -> String = { i
     fun step(span: Double, mouseLook: Int? = null, touched: Boolean = false, now: Long = System.currentTimeMillis()): MascotOut {
         val o = out
         tick++
-        val sp = max(0.0, span)
-        if (x < 0) x = sp / 2
+        // max(0.0, NaN) is NaN, and a NaN x never leaves: both checks below are false for it.
+        val sp = if (span.isFinite()) max(0.0, span) else 0.0
+        if (!x.isFinite() || x < 0) x = sp / 2
         if (x > sp) x = sp
 
         if (demo >= 0) stepDemo()
@@ -608,7 +609,8 @@ class Clawd(seed: Long = System.nanoTime(), var labels: (String) -> String = { i
     }
 
     fun loadJson(j: JSONObject, span: Double) {
-        x = j.optDouble("xf", 0.5) * max(0.0, span)
+        val xf = j.optDouble("xf", 0.5).takeIf { it.isFinite() } ?: 0.5
+        x = xf * (if (span.isFinite()) max(0.0, span) else 0.0)
         dir = j.optInt("dir", 1); look = j.optInt("look", 0); mood = j.optString("mood", "idle")
         buried = j.optBoolean("buried", false); cur = mood
         busy = j.optInt("busy", -1); waiting = j.optInt("waiting", 0)

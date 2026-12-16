@@ -73,6 +73,8 @@ class LiveCardView(context: Context) : View(context) {
     private val tick = object : Runnable {
         override fun run() {
             if (!running) return
+            // Not laid out yet: wait for a real size instead of stepping Clawd on a 0x0 card.
+            if (width <= 0 || height <= 0) { postDelayed(this, brain.tickMs); return }
             val c = card()
             val look: Int? = if (touching && fingerX >= 0) {
                 val cx = (c.areaLeft + brain.x.toFloat() + MASCOT_W / 2) * c.s
@@ -95,6 +97,7 @@ class LiveCardView(context: Context) : View(context) {
     }
 
     override fun onDraw(canvas: Canvas) {
+        if (width <= 0 || height <= 0) return
         val c = card()
         c.draw(canvas, if (prefs.showSky && prefs.showMascot) sky else null, if (prefs.showMascot) brain.out else null)
     }
