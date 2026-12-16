@@ -38,15 +38,24 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
-      # The same debug key every time, so a new APK installs over the previous one.
-      - name: Use the fixed debug key
-        run: mkdir -p ~/.android && cp ci/debug.keystore ~/.android/debug.keystore
+      # Sign with the same key every time, so a new APK installs over the previous one.
+      # The project reads keystore.properties for its release signing.
+      - name: Use the fixed signing key
+        run: |
+          printf 'storeFile=ci/debug.keystore\nstorePassword=android\nkeyAlias=androiddebugkey\nkeyPassword=android\n' > keystore.properties
 
       - name: Build
         run: chmod +x gradlew && ./gradlew assembleRelease --stacktrace
 
       - name: Name the APK
         run: cp app/build/outputs/apk/release/app-release.apk clawd-usage-pace.apk
+
+      # Stop if the APK is not signed with the fixed key: it would not install over the last one.
+      - name: Check the signing key
+        run: |
+          SIGNER=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner
+          "$SIGNER" verify --print-certs clawd-usage-pace.apk | tee certs.txt
+          grep -qi "SHA-256 digest: 925ab99e4da76f7aa00b98a6a018be46c1121c03a26f371214a4f43a61cf068f" certs.txt
 
       - uses: actions/upload-artifact@v4
         with:
