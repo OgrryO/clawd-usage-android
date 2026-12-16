@@ -29,6 +29,7 @@ object Pal {
     const val WEEK = 0xFF60A5FA.toInt()
     const val SCOPED = 0xFFA78BFA.toInt()
     const val SEP = 0x1AFFFFFF
+    const val PACE = 0xE6FFFFFF.toInt()
 }
 
 /** Everything the card shows, as text and colors - Update-Widget of lib/update.ps1. */
@@ -43,8 +44,20 @@ class CardModel(
     val accountText: String, val accountColor: Int, val stamp: String,
     val showActivity: Boolean, val showStatus: Boolean, val showAccount: Boolean,
     val pct: Int?, val sessionReset: Long?,
+    // Even pace: the share of each window that has already passed (0..1), null when unknown.
+    val sessionPace: Float? = null, val weekPace: Float? = null, val scopedPace: Float? = null,
 ) {
     companion object {
+        const val SESSION_WINDOW = 5 * 3600_000L
+        const val WEEK_WINDOW = 7 * 86400_000L
+
+        /** Where the bar would be now if the limit were spent evenly over its window. */
+        fun pace(l: io.github.davidx3d.clawdusage.data.Limit?, window: Long, now: Long): Float? {
+            val left = (l?.resetsAt ?: return null) - now
+            if (left <= 0 || left > window) return null
+            return (1f - left.toFloat() / window).coerceIn(0f, 1f)
+        }
+
         fun level(pct: Int, prefs: Prefs) = when {
             pct >= prefs.critPercent -> Pal.CRIT
             pct >= prefs.warnPercent -> Pal.WARN
@@ -180,6 +193,7 @@ class CardModel(
                 accText, accColor, stamp,
                 prefs.showActivity, prefs.showStatus, prefs.showAccount,
                 s?.pct, s?.resetsAt,
+                pace(s, SESSION_WINDOW, now), pace(w, WEEK_WINDOW, now), pace(sc?.limit, WEEK_WINDOW, now),
             )
         }
 

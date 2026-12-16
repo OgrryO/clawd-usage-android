@@ -156,13 +156,20 @@ class Card(val size: CardSize, val widthPx: Int, val heightPx: Int, model: CardM
 
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
 
-    private fun bar(c: Canvas, yU: Float, hU: Float, frac: Float, color: Int) {
+    private fun bar(c: Canvas, yU: Float, hU: Float, frac: Float, color: Int, pace: Float? = null) {
         val r = hU / 2f * s
         fill.color = Pal.TRACK
         c.drawRoundRect(RectF(x0 * s, yU * s, (x0 + cw) * s, (yU + hU) * s), r, r, fill)
         if (frac > 0f) {
             fill.color = color
             c.drawRoundRect(RectF(x0 * s, yU * s, (x0 + cw * frac) * s, (yU + hU) * s), r, r, fill)
+        }
+        // Even-pace tick: a thin line across the bar, no text.
+        if (pace != null) {
+            val w = 1.5f
+            val x = (x0 + w / 2f + (cw - w) * pace) * s
+            fill.color = Pal.PACE
+            c.drawRect(x - w / 2f * s, (yU - 1.5f) * s, x + w / 2f * s, (yU + hU + 1.5f) * s, fill)
         }
     }
 
@@ -192,20 +199,20 @@ class Card(val size: CardSize, val widthPx: Int, val heightPx: Int, model: CardM
         c.drawText(m.pctText, x0 * s, base, pp)
         drawLine(c, "%", x0 + pctW + 2f, yRow + rowH - 7f - 14f * LH, 14f, REGULAR, Pal.DIM)
 
-        bar(c, yBar, 6f, m.sessionFrac, m.sessionColor)
+        bar(c, yBar, 6f, m.sessionFrac, m.sessionColor, m.sessionPace)
         drawLine(c, m.resetLine, x0, yReset, 11f, REGULAR, Pal.TEXT, maxWU = cw)
 
         if (size.week) {
             val rw = text(10f, REGULAR).measureText(m.weekLine) / s
             drawLine(c, m.weekLabel, x0, yWeek + (10f - 9f) * LH / 2, 9f, SEMIBOLD, Pal.LABEL, maxWU = cw - rw - 6f)
             drawLine(c, m.weekLine, x0 + cw, yWeek, 10f, REGULAR, Pal.DIM, right = true)
-            bar(c, yWeekBar, 4f, m.weekFrac, Pal.WEEK)
+            bar(c, yWeekBar, 4f, m.weekFrac, Pal.WEEK, m.weekPace)
         }
         if (showScoped) {
             val rw = text(10f, REGULAR).measureText(m.scopedLine) / s
             drawLine(c, m.scopedLabel!!, x0, yScoped + (10f - 9f) * LH / 2, 9f, SEMIBOLD, Pal.LABEL, maxWU = cw - rw - 6f)
             drawLine(c, m.scopedLine, x0 + cw, yScoped, 10f, REGULAR, Pal.DIM, right = true)
-            bar(c, yScopedBar, 4f, m.scopedFrac, Pal.SCOPED)
+            bar(c, yScopedBar, 4f, m.scopedFrac, Pal.SCOPED, m.scopedPace)
         }
         if (showAct) {
             val lw = text(9f, SEMIBOLD).measureText(m.activityLabel) / s
