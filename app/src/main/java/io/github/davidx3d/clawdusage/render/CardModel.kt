@@ -78,11 +78,12 @@ class CardModel(
         /** Like [pace], but only working hours on working days count; the tick stands still outside them. */
         fun workPace(l: io.github.davidx3d.clawdusage.data.Limit?, window: Long, now: Long, prefs: Prefs): Float? {
             val linear = pace(l, window, now) ?: return null
-            val end = l!!.resetsAt!!; val start = end - window
-            val sH = prefs.workStartHour; val eH = prefs.workEndHour; val d = prefs.workDays
-            val all = workMs(start, end, sH, eH, d)
-            if (all <= 0) return linear
-            return (workMs(start, now, sH, eH, d).toFloat() / all).coerceIn(0f, 1f)
+            return runCatching {
+                val end = l!!.resetsAt!!; val start = end - window
+                val sH = prefs.workStartHour.coerceIn(0, 23); val eH = prefs.workEndHour.coerceIn(1, 24); val d = prefs.workDays
+                val all = workMs(start, end, sH, eH, d)
+                if (all <= 0) linear else (workMs(start, now, sH, eH, d).toFloat() / all).coerceIn(0f, 1f)
+            }.getOrDefault(linear)
         }
 
         fun level(pct: Int, prefs: Prefs) = when {

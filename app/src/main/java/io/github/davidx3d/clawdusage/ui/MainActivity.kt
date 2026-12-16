@@ -135,6 +135,8 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         RefreshWorker.schedule(this)
+        CrashLog.install(this)
+        CrashLog.showIfAny(this)
         setContent {
             val prefs = remember { Prefs(this) }
             var wallpaper by remember { mutableStateOf(prefs.wallpaperColors) }
@@ -412,7 +414,7 @@ private fun WidgetOptions(prefs: Prefs, rev: Int, onChanged: () -> Unit) {
             val a = range.start.roundToInt(); val b = range.endInclusive.roundToInt()
             Text(stringResource(R.string.opt_work_hours, "%02d:00".format(a), "%02d:00".format(b)))
             RangeSlider(range, { range = it }, valueRange = 0f..24f, steps = 23,
-                onValueChangeFinished = { set { prefs.workStartHour = a; prefs.workEndHour = maxOf(b, a + 1).coerceAtMost(24) } })
+                onValueChangeFinished = { set { val s = range.start.roundToInt().coerceIn(0, 23); prefs.workStartHour = s; prefs.workEndHour = range.endInclusive.roundToInt().coerceIn(s + 1, 24) } })
             val days = remember(k) { prefs.workDays }
             val names = java.text.DateFormatSymbols.getInstance(LocalContext.current.resources.configuration.locales[0]).shortWeekdays
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {

@@ -67,7 +67,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release delete latest-build --yes --cleanup-tag || true
-          gh release create latest-build clawd-usage-pace.apk \
+          cp app/build/outputs/mapping/release/mapping.txt mapping.txt
+          gh release create latest-build clawd-usage-pace.apk mapping.txt \
             --target "${{ github.sha }}" --prerelease \
             --title "Latest build (${GITHUB_SHA::7})" \
             --notes "Release build (minified) of the build branch: even-pace tick, weekly pace by working hours. Built automatically from ${{ github.sha }}."
