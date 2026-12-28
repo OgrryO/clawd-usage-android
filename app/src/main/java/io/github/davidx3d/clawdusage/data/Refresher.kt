@@ -16,8 +16,8 @@ object Refresher {
         val now = System.currentTimeMillis()
         coroutineScope {
             val withAccount = snap.account == null || now - prefs.accountAt > 10 * 60000L
-            val usageJob = async { if (prefs.authMode.isNotEmpty()) ClaudeApi.fetch(ctx, prefs, withAccount) else null }
-            val statusJob = async { StatusProbe.fetch() }
+            val usageJob = async { if (prefs.authMode.isNotEmpty()) DotUsageApi.fetch(ctx, prefs, withAccount) else null }
+            val statusJob = async { if (prefs.showStatus) StatusProbe.fetch() else null }
             val placeJob = async { if (prefs.showSky) PlaceProbe.fetch(ctx, prefs, snap.place) else snap.place }
 
             val r = usageJob.await()

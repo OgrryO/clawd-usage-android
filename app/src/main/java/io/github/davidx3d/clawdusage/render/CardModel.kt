@@ -14,11 +14,11 @@ import kotlin.math.min
 
 // Palette from lib/format.ps1.
 object Pal {
-    const val OK = 0xFF4ADE80.toInt()
+    const val OK = 0xFFADB0B9.toInt()
     const val WARN = 0xFFFBBF24.toInt()
     const val CRIT = 0xFFF87171.toInt()
     const val DEAD = 0xFF6B7280.toInt()
-    const val CARD = 0xFF1A1A1E.toInt()
+    const val CARD = 0xFF232428.toInt()
     const val BORDER = 0x33FFFFFF
     const val TITLE = 0xFF8B8B94.toInt()
     const val LABEL = 0xFF6B7280.toInt()
@@ -26,8 +26,8 @@ object Pal {
     const val DIM = 0xFF8B8B94.toInt()
     const val FOOT = 0xFF52525B.toInt()
     const val TRACK = 0x26FFFFFF
-    const val WEEK = 0xFF60A5FA.toInt()
-    const val SCOPED = 0xFFA78BFA.toInt()
+    const val WEEK = 0xFFB9BBC4.toInt()
+    const val SCOPED = 0xFF9A9DA7.toInt()
     const val SEP = 0x1AFFFFFF
     const val PACE = 0xE6FFFFFF.toInt()
 }
@@ -44,20 +44,9 @@ class CardModel(
     val accountText: String, val accountColor: Int, val stamp: String,
     val showActivity: Boolean, val showStatus: Boolean, val showAccount: Boolean,
     val pct: Int?, val sessionReset: Long?,
-    // Even pace: the share of each window that has already passed (0..1), null when unknown.
     val sessionPace: Float? = null, val weekPace: Float? = null, val scopedPace: Float? = null,
 ) {
     companion object {
-        const val SESSION_WINDOW = 5 * 3600_000L
-        const val WEEK_WINDOW = 7 * 86400_000L
-
-        /** Where the bar would be now if the limit were spent evenly over its window. */
-        fun pace(l: io.github.davidx3d.clawdusage.data.Limit?, window: Long, now: Long): Float? {
-            val left = (l?.resetsAt ?: return null) - now
-            if (left <= 0 || left > window) return null
-            return (1f - left.toFloat() / window).coerceIn(0f, 1f)
-        }
-
         fun level(pct: Int, prefs: Prefs) = when {
             pct >= prefs.critPercent -> Pal.CRIT
             pct >= prefs.warnPercent -> Pal.WARN
@@ -96,6 +85,16 @@ class CardModel(
             return if (m >= 60) ctx.getString(R.string.span_h, (m / 60).toInt(), (m % 60).toInt()) else ctx.getString(R.string.span_m, m.toInt())
         }
 
+        const val SESSION_WINDOW = 5 * 3600_000L
+        const val WEEK_WINDOW = 7 * 86400_000L
+
+        /** Where the bar would be now if the limit were spent evenly over its window. */
+        fun pace(l: io.github.davidx3d.clawdusage.data.Limit?, window: Long, now: Long): Float? {
+            val left = (l?.resetsAt ?: return null) - now
+            if (left <= 0 || left > window) return null
+            return (1f - left.toFloat() / window).coerceIn(0f, 1f)
+        }
+
         fun build(ctx: Context, snap: Snapshot, prefs: Prefs, now: Long = System.currentTimeMillis()): CardModel {
             val u = snap.usage
             val s = u?.session
@@ -116,6 +115,7 @@ class CardModel(
                 frac = min(100, s.pct) / 100f
                 val sp = s.resetsAt?.let { span(ctx, it, now) }
                 reset = when {
+                    snap.usageError != null -> ctx.getString(R.string.stale)
                     sp != null && prefs.resetClock -> ctx.getString(R.string.reset_at, clock(ctx, s.resetsAt, now))
                     sp != null -> ctx.getString(R.string.reset_in, sp)
                     s.resetsAt != null -> ctx.getString(R.string.reset_closed)
@@ -184,7 +184,7 @@ class CardModel(
             }
 
             return CardModel(
-                ctx.getString(R.string.ui_title),
+                if (prefs.authMode == "demo") "DOT · DEMO" else ctx.getString(R.string.ui_title),
                 pctText, pctColor, frac, barColor, reset,
                 ctx.getString(R.string.ui_week), weekLine, weekFrac,
                 scopedLabel, sc?.let { limitLine(it.limit) } ?: "", sc?.let { min(100, it.limit.pct) / 100f } ?: 0f,

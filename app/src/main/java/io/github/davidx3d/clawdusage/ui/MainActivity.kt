@@ -284,54 +284,26 @@ private fun Preview(snap: Snapshot, rev: Int, refreshing: Boolean, onRefresh: ()
 
 @Composable
 private fun Account(prefs: Prefs, snap: Snapshot, rev: Int, onSignIn: () -> Unit, onChanged: () -> Unit) {
-    var tokenDialog by remember { mutableStateOf(false) }
-    val signedIn = remember(rev, snap) { prefs.authMode.isNotEmpty() }
-    val acc = snap.account
+    val signedIn = prefs.authMode.isNotEmpty()
+    val demo = prefs.authMode == "demo"
     val items = ArrayList<@Composable (androidx.compose.material3.ListItemShapes) -> Unit>()
     if (signedIn) {
-        val who = listOfNotNull(acc?.plan, acc?.email).joinToString(" · ")
+        val label = if (demo) stringResource(R.string.demo_mode) else snap.account?.plan ?: stringResource(R.string.relay_connected)
         items += { sh ->
-            ClickItem(sh, Icons.Rounded.Person, if (who.isNotEmpty()) stringResource(R.string.signed_in_as, who) else stringResource(R.string.signed_in),
-                subtitle = when (snap.usageError) {
-                    "auth" -> stringResource(R.string.err_auth)
-                    "net" -> stringResource(R.string.err_net)
-                    else -> null
-                },
-                shape = MaterialShapes.Sunny,
-                trailing = {
-                    TextButton(onClick = { prefs.signOut(); android.webkit.CookieManager.getInstance().removeAllCookies(null); onChanged() }) {
-                        Icon(Icons.Rounded.Logout, null, Modifier.size(18.dp)); Spacer(Modifier.size(6.dp)); Text(stringResource(R.string.sign_out))
-                    }
-                }) {}
+            ClickItem(sh, Icons.Rounded.Person, label, subtitle = when (snap.usageError) {
+                "auth" -> stringResource(R.string.err_auth)
+                "net", "parse", "no_data" -> stringResource(R.string.err_net)
+                else -> null
+            }, shape = MaterialShapes.Sunny, trailing = {
+                TextButton(onClick = { prefs.signOut(); onChanged() }) { Text(stringResource(R.string.sign_out)) }
+            }) {}
         }
-        if (snap.usageError == "auth") items += { sh -> ClickItem(sh, Icons.Rounded.Login, stringResource(R.string.sign_in_web), shape = MaterialShapes.Clover4Leaf, onClick = onSignIn) }
-    } else {
-        items += { sh -> ClickItem(sh, Icons.Rounded.Login, stringResource(R.string.sign_in_web), stringResource(R.string.sign_in_web_desc), shape = MaterialShapes.Clover4Leaf, onClick = onSignIn) }
-        items += { sh -> ClickItem(sh, Icons.Rounded.Key, stringResource(R.string.sign_in_token), stringResource(R.string.sign_in_token_desc), shape = MaterialShapes.Pill) { tokenDialog = true } }
     }
+    items += { sh -> ClickItem(sh, Icons.Rounded.Login, stringResource(R.string.relay_setup), stringResource(R.string.relay_desc), shape = MaterialShapes.Clover4Leaf, onClick = onSignIn) }
+    if (!demo) items += { sh -> ClickItem(sh, Icons.Rounded.Key, stringResource(R.string.demo_mode), stringResource(R.string.demo_desc), shape = MaterialShapes.Pill) {
+        prefs.signOut(); prefs.authMode = "demo"; onChanged()
+    } }
     Group(stringResource(R.string.sec_account), items)
-
-    if (tokenDialog) {
-        var t by remember { mutableStateOf("") }
-        AlertDialog(
-            onDismissRequest = { tokenDialog = false },
-            icon = { Icon(Icons.Rounded.Key, null) },
-            title = { Text(stringResource(R.string.sign_in_token)) },
-            text = {
-                Column {
-                    Text(stringResource(R.string.sign_in_token_desc))
-                    OutlinedTextField(t, { t = it.trim() }, singleLine = true, placeholder = { Text(stringResource(R.string.token_hint)) },
-                        shape = RoundedCornerShape(16.dp), modifier = Modifier.padding(top = 12.dp).fillMaxWidth())
-                }
-            },
-            confirmButton = {
-                Button(enabled = t.length > 20, onClick = {
-                    prefs.token = t; prefs.authMode = "token"; tokenDialog = false; onChanged()
-                }) { Text(stringResource(R.string.save)) }
-            },
-            dismissButton = { TextButton(onClick = { tokenDialog = false }) { Text(stringResource(R.string.cancel)) } },
-        )
-    }
 }
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)

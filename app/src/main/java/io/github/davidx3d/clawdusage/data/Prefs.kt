@@ -10,16 +10,16 @@ class Prefs(context: Context) {
     private val sp: SharedPreferences = context.applicationContext.getSharedPreferences("settings", Context.MODE_PRIVATE)
     private val state: SharedPreferences = context.applicationContext.getSharedPreferences("state", Context.MODE_PRIVATE)
 
-    /** "web" - signed in to claude.ai in the app, "token" - OAuth token, "" - not signed in. */
+    /** "relay" - private quota relay, "demo" - sample data, "" - disconnected. */
     var authMode: String
         get() = sp.getString("authMode", "") ?: ""
         set(v) = sp.edit { putString("authMode", v) }
-    var orgId: String
-        get() = sp.getString("orgId", "") ?: ""
-        set(v) = sp.edit { putString("orgId", v) }
-    var token: String
-        get() = sp.getString("token", "") ?: ""
-        set(v) = sp.edit { putString("token", v) }
+    var relayUrl: String
+        get() = sp.getString("relayUrl", "") ?: ""
+        set(v) = sp.edit { putString("relayUrl", v) }
+    var relayKey: String
+        get() = RelayKeyStore.open(sp.getString("relayKeyEncrypted", "") ?: "")
+        set(v) = sp.edit { putString("relayKeyEncrypted", RelayKeyStore.seal(v)); remove("relayKey") }
 
     /** "" - follow the system, otherwise a language tag ("de", "pt-BR"...). */
     var language: String
@@ -45,13 +45,13 @@ class Prefs(context: Context) {
         set(v) = sp.edit { putInt("critPercent", v) }
 
     var showSky: Boolean
-        get() = sp.getBoolean("showSky", true)
+        get() = sp.getBoolean("showSky", false)
         set(v) = sp.edit { putBoolean("showSky", v) }
     var showMascot: Boolean
         get() = sp.getBoolean("showMascot", true)
         set(v) = sp.edit { putBoolean("showMascot", v) }
     var showStatus: Boolean
-        get() = sp.getBoolean("showStatus", true)
+        get() = sp.getBoolean("showStatus", false)
         set(v) = sp.edit { putBoolean("showStatus", v) }
     var showActivity: Boolean
         get() = sp.getBoolean("showActivity", true)
@@ -69,7 +69,7 @@ class Prefs(context: Context) {
         set(v) = sp.edit { putBoolean("resetClock", v) }
     /** Material You colors from the wallpaper; off - Clawd's terracotta. */
     var wallpaperColors: Boolean
-        get() = sp.getBoolean("wallpaperColors", true)
+        get() = sp.getBoolean("wallpaperColors", false)
         set(v) = sp.edit { putBoolean("wallpaperColors", v) }
     var refreshMinutes: Int
         get() = sp.getInt("refreshMinutes", 15)
@@ -107,7 +107,7 @@ class Prefs(context: Context) {
         set(v) = state.edit { putLong("accountAt", v) }
 
     fun signOut() {
-        sp.edit { putString("authMode", ""); putString("orgId", ""); putString("token", "") }
+        sp.edit { putString("authMode", ""); putString("relayUrl", ""); remove("relayKey"); remove("relayKeyEncrypted") }
         snapshot = snapshot.copy(usage = null, account = null, usageError = null, samples = emptyList())
     }
 

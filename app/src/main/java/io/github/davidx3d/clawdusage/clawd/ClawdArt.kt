@@ -221,12 +221,12 @@ val HealthTiers: Map<Int, HealthTier> = mapOf(
 
 val ConfettiColors = intArrayOf(
     0xFFF87171.toInt(), 0xFFFBBF24.toInt(), 0xFF4ADE80.toInt(),
-    0xFF60A5FA.toInt(), 0xFFA78BFA.toInt(), 0xFFD77757.toInt(),
+    0xFF60A5FA.toInt(), 0xFFA78BFA.toInt(), 0xFFE5E7F1.toInt(),
 )
 
-const val CLAWD_BODY = 0xFFD77757.toInt()
+const val CLAWD_BODY = 0xFFE5E7F1.toInt()
 const val CLAWD_EYES = 0xFF141416.toInt()
 const val CLAWD_FX = 0xFF6B7280.toInt()
-const val CLAWD_SAND = 0xFFB8955E.toInt()
+const val CLAWD_SAND = 0xFF7E828D.toInt()
 const val CLAWD_SWEAT = 0xFF7DD3FC.toInt()
 const val CLAWD_SOUL = 0xFFF4F4F5.toInt()

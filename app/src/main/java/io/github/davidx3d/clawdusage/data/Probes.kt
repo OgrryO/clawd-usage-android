@@ -24,7 +24,7 @@ import kotlin.coroutines.resume
 object StatusProbe {
     // The official Statuspage status page: summary.json returns the overall indicator,
     // component states (claude.ai, API, Claude Code...) and active incidents.
-    const val URL = "https://status.claude.com"
+    const val URL = "https://status.openai.com"
 
     suspend fun fetch(): Status? = try {
         val r = Http.get("$URL/api/v2/summary.json")
@@ -75,7 +75,7 @@ object WeatherProbe {
 
     private suspend fun metNo(p: Place): Weather? = try {
         val url = String.format(Locale.ROOT, "https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=%.4f&lon=%.4f", p.lat, p.lon)
-        val r = Http.get(url, mapOf("User-Agent" to "clawd-usage-android github.com/david-x3d/clawd-usage-android"))
+        val r = Http.get(url, mapOf("User-Agent" to "dot-usage-android"))
         val d = JSONObject(r.body).getJSONObject("properties").getJSONArray("timeseries").getJSONObject(0).getJSONObject("data")
         val sym = d.optJSONObject("next_1_hours")?.optJSONObject("summary")?.optString("symbol_code") ?: ""
         val det = d.getJSONObject("instant").getJSONObject("details")

@@ -12,5 +12,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "clawd-usage-android"
+rootProject.name = "dot-usage-android"
 include(":app")

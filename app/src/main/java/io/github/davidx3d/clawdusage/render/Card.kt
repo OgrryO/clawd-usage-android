@@ -2,6 +2,9 @@ package io.github.davidx3d.clawdusage.render
 
 import android.graphics.Canvas
 import android.graphics.Paint
+import android.graphics.Path
+import android.graphics.RadialGradient
+import android.graphics.Shader
 import android.graphics.RectF
 import android.graphics.Typeface
 import android.text.Layout
@@ -272,12 +275,8 @@ class Card(val size: CardSize, val widthPx: Int, val heightPx: Int, model: CardM
         val geo = o.geo
         if (geo != null) {
             val mx = o.rx; val my = a - (o.lift - MASCOT_SINK) - MASCOT_H
-            // Snap Clawd's origin to a whole pixel: the same pose looks the same wherever he stands.
             val mp = Px(c, s, Math.round((ax + mx) * s).toFloat(), Math.round((ay + my) * s).toFloat())
-            mp.rects(geo.body, 0f, 0f, CLAWD_BODY)
-            mp.rects(geo.eyes, 0f, 0f, CLAWD_EYES)
-            mp.rects(geo.fx, 0f, 0f, CLAWD_FX)
-            mp.rects(geo.sand, 0f, 0f, CLAWD_SAND)
+            drawDot(c, (ax + mx) * s, (ay + my) * s, o)
             if (o.sweatVisible) mp.rect(o.sweatLeft, o.sweatTop, 3f, 4.5f, CLAWD_SWEAT, o.sweatOpacity)
         }
         if (o.zVisible) {
@@ -302,6 +301,44 @@ class Card(val size: CardSize, val widthPx: Int, val heightPx: Int, model: CardM
             px.rect(o.confLeft[i], a - o.confBottom[i] - 2.5f, o.confWidth[i], 2.5f, ConfettiColors[i % ConfettiColors.size])
         }
         for (i in 0 until 3) if (o.dustVisible[i]) px.rect(o.dustLeft[i], a - o.dustBottom[i] - 2f, 2f, 2f, Pal.DIM, o.dustOpacity[i])
+        c.restore()
+    }
+
+    // A compact six-lobed, glossy cloud character, inspired by the user's white Dot.
+    private fun drawDot(c: Canvas, left: Float, top: Float, o: MascotOut) {
+        val w = 34f * s; val h = 30f * s
+        c.save(); c.translate(left, top - 2f*s)
+        val shape = Path().apply {
+            moveTo(w*.50f, h*.07f)
+            cubicTo(w*.65f, -h*.03f, w*.77f,h*.04f,w*.82f,h*.18f)
+            cubicTo(w*.99f,h*.17f,w*1.04f,h*.39f,w*.94f,h*.49f)
+            cubicTo(w*1.07f,h*.64f,w*.95f,h*.84f,w*.79f,h*.84f)
+            cubicTo(w*.73f,h*1.04f,w*.53f,h*1.07f,w*.44f,h*.94f)
+            cubicTo(w*.24f,h*1.04f,w*.06f,h*.91f,w*.09f,h*.72f)
+            cubicTo(-w*.03f,h*.58f,-w*.01f,h*.42f,w*.11f,h*.35f)
+            cubicTo(w*.03f,h*.17f,w*.24f,h*.02f,w*.34f,h*.14f)
+            cubicTo(w*.39f,h*.04f,w*.45f,h*.03f,w*.50f,h*.07f)
+            close()
+        }
+        val p = Paint(Paint.ANTI_ALIAS_FLAG)
+        p.shader = RadialGradient(w*.30f,h*.25f,w*.81f,intArrayOf(0xFFFFFFFF.toInt(),0xFFE6E8F3.toInt(),0xFFB7BACB.toInt()),floatArrayOf(0f,.65f,1f),Shader.TileMode.CLAMP)
+        c.drawPath(shape,p); p.shader=null; p.color=0xFF17171A.toInt()
+        val eyeH=when(o.dotEyes) {
+            "closed", "blink" -> h*.045f
+            "focus" -> h*.13f
+            "wide", "gasp" -> h*.30f
+            "happy" -> h*.12f
+            else -> h*.24f
+        }
+        val eyeY=h*.45f
+        for (base in listOf(w*.37f,w*.62f)) {
+            val x = base + o.dotLook.coerceIn(-1,1)*w*.035f
+            if (o.dotEyes == "x") {
+                p.strokeWidth = s*1.6f; p.strokeCap = Paint.Cap.ROUND
+                c.drawLine(x-w*.045f,eyeY-h*.075f,x+w*.045f,eyeY+h*.075f,p)
+                c.drawLine(x+w*.045f,eyeY-h*.075f,x-w*.045f,eyeY+h*.075f,p)
+            } else c.drawOval(RectF(x-w*.055f,eyeY-eyeH/2,x+w*.055f,eyeY+eyeH/2),p)
+        }
         c.restore()
     }
 

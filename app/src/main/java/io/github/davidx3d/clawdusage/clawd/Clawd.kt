@@ -15,6 +15,8 @@ import kotlin.random.Random
 /** What the renderer needs from one step of the mascot. Coordinates are mascot-area units. */
 class MascotOut {
     var geo: MascotGeo? = null
+    var dotEyes = "open"
+    var dotLook = 0
     var rx = 0f
     var lift = 0f
 
@@ -445,6 +447,8 @@ class Clawd(seed: Long = System.nanoTime(), var labels: (String) -> String = { i
         }
 
         o.geo = MascotGeometry.get(f)
+        o.dotEyes = f.eyes
+        o.dotLook = f.look
         // Barely alive - sways.
         var rx = x
         if (tier.stagger && md != "sleep" && md != "dead") rx += 1.5 * sin(tick / 3.0)
